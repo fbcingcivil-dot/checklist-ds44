@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16305C">
+<title>Checklist DS 594</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+/* Layout: una columna para el celular, barra superior fija con avance, tarjetas por requisito agrupadas por sección */
+:root{
+  --bg:#F3F5F8; --surface:#FFFFFF; --fg:#152238; --muted:#5B6678; --line:#D9DFE8;
+  --brand:#16305C; --brand-soft:#E3EAF5; --teal:#1F8A8A;
+  --ok:#1E7B45; --ok-soft:#E1F2E8; --bad:#B42828; --bad-soft:#F8E3E3; --na:#5B6678; --na-soft:#E8EBF0;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1522; --surface:#172133; --fg:#E7ECF4; --muted:#9AA6B8; --line:#2A3850;
+  --brand:#8FB2EA; --brand-soft:#1E2D47; --teal:#5CC4C4;
+  --ok:#5CCB8A; --ok-soft:#163323; --bad:#F08080; --bad-soft:#3A1C1F; --na:#9AA6B8; --na-soft:#232F42; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1522; --surface:#172133; --fg:#E7ECF4; --muted:#9AA6B8; --line:#2A3850;
+  --brand:#8FB2EA; --brand-soft:#1E2D47; --teal:#5CC4C4;
+  --ok:#5CCB8A; --ok-soft:#163323; --bad:#F08080; --bad-soft:#3A1C1F; --na:#9AA6B8; --na-soft:#232F42; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:12px}
+.logo{height:30px;width:auto;flex:none;background:#fff;border-radius:4px;padding:2px 4px}
+.ttl{flex:1;min-width:0}
+.ttl b{font-family:var(--display);font-size:20px;letter-spacing:.02em;color:var(--brand);display:block;line-height:1.05}
+.ttl span{font-size:13px;color:var(--muted)}
+.score{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:24px;display:block;line-height:1}
+.score span{font-size:12px;color:var(--muted)}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+h2{font-family:var(--display);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px;display:flex;justify-content:space-between;gap:8px}
+h2 small{font-family:var(--body);letter-spacing:0;text-transform:none;font-weight:500;font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.items{display:grid;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--radius);padding:12px 12px 12px 12px;display:grid;gap:10px}
+.item[data-r="c"]{border-left-color:var(--ok)}
+.item[data-r="n"]{border-left-color:var(--bad)}
+.item[data-r="na"]{border-left-color:var(--na)}
+.q{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.num{font-family:var(--display);font-size:20px;color:var(--brand);font-variant-numeric:tabular-nums;min-width:24px}
+.q p{margin:0;font-weight:600;min-width:0}
+.q .hint{font-weight:400;font-size:14px;color:var(--muted);margin-top:4px}
+.art{font-size:12px;color:var(--teal);font-weight:600;letter-spacing:.03em}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.seg button{font:inherit;font-weight:600;font-size:15px;padding:11px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;min-height:46px}
+.seg button[aria-pressed="true"][data-v="c"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.seg button[aria-pressed="true"][data-v="n"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.seg button[aria-pressed="true"][data-v="na"]{background:var(--na-soft);border-color:var(--na);color:var(--na)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.lnk{font:inherit;font-size:14px;font-weight:600;color:var(--brand);background:none;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.lnk.on{border-style:solid;background:var(--brand-soft)}
+.photos{display:flex;gap:6px;flex-wrap:wrap}
+.photos figure{margin:0;position:relative}
+.photos img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.photos button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:none;background:var(--bad);color:#fff;font-weight:700;cursor:pointer;line-height:1}
+.status{font-size:13px;color:var(--muted)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-variant-numeric:tabular-nums}
+.sum div{border-radius:8px;padding:8px 4px;background:var(--bg)}
+.sum b{font-family:var(--display);font-size:24px;display:block}
+.sum span{font-size:12px;color:var(--muted)}
+.sum .c b{color:var(--ok)} .sum .n b{color:var(--bad)}
+.find{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.btns{display:grid;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:var(--surface);cursor:pointer}
+.btn.sec{background:transparent;color:var(--brand)}
+.btn:disabled{opacity:.5;cursor:default}
+.hist{display:grid;gap:8px}
+.hist button{font:inherit;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.hist .pct{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.calc{font-size:14px;background:var(--bg);border-radius:8px;padding:10px 12px;display:grid;gap:4px}
+.calc:empty{display:none}
+.calc b{font-variant-numeric:tabular-nums}
+.calc .bad{color:var(--bad);font-weight:700} .calc .ok{color:var(--ok);font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+:root{padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.hist .item2{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
+.hist .del{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--bad);border-radius:8px;padding:0 10px;cursor:pointer}
+.install{margin-top:14px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="in">
+    <img class="logo" src="../logo.png" alt="Elis">
+    <div class="ttl"><b>CHECKLIST DS 594</b><span id="hdrPlanta">Condiciones sanitarias y ambientales</span></div>
+    <div class="score"><b id="pct">–</b><span id="cnt">0</span></div>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+</header>
+
+<main class="wrap">
+  <button class="btn sec install" id="install" type="button" hidden>Instalar como app en este teléfono</button>
+
+  <h2>Datos de la visita</h2>
+  <div class="panel">
+    <div class="grid2">
+      <label class="f">Planta
+        <select id="planta">
+          <option value="">Elegir…</option>
+          <option>Juan Elías (Recoleta)</option>
+          <option>Santa Margarita</option>
+          <option>Cerrillos</option>
+          <option>Ropería Buzeta</option>
+          <option>Hospital Militar</option>
+          <option>Valparaíso</option>
+          <option>Concepción</option>
+          <option>Temuco</option>
+          <option>Puerto Montt</option>
+          <option>Calama</option>
+          <option>San Francisco</option>
+          <option value="__otra">Otra…</option>
+        </select>
+      </label>
+      <label class="f" id="otraWrap" hidden>Nombre de la planta<input id="otra" type="text" autocomplete="off"></label>
+      <label class="f">Fecha<input id="fecha" type="date"></label>
+      <label class="f">Evaluador<input id="evaluador" type="text" autocomplete="name"></label>
+      <label class="f">Contraparte en planta<input id="contraparte" type="text" placeholder="Jefe de planta / supervisor"></label>
+    </div>
+  </div>
+
+  <h2>Calculadoras</h2>
+  <div class="panel">
+    <strong>Servicios higiénicos (art. 23)</strong>
+    <div class="grid2">
+      <label class="f">Hombres en el turno más grande<input id="hombres" type="number" inputmode="numeric" min="0"></label>
+      <label class="f">Mujeres en el turno más grande<input id="mujeres" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <div class="calc" id="calcSH"></div>
+    <strong>Extintores (arts. 45 y 46)</strong>
+    <div class="grid2">
+      <label class="f">Superficie a proteger (m²)<input id="superficie" type="number" inputmode="decimal" min="0"></label>
+      <label class="f">Potencial de extinción del extintor<select id="potencial"><option value="">Elegir…</option><option value="4">4A</option><option value="6">6A</option><option value="10">10A</option><option value="20">20A</option></select></label>
+      <label class="f">Extintores que hay en el área<input id="extHay" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <div class="calc" id="calcEx"></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <h2>Resumen</h2>
+  <div class="panel">
+    <div class="sum">
+      <div class="c"><b id="sC">0</b><span>Cumple</span></div>
+      <div class="n"><b id="sN">0</b><span>No cumple</span></div>
+      <div><b id="sNA">0</b><span>No aplica</span></div>
+      <div><b id="sP">20</b><span>Pendientes</span></div>
+    </div>
+    <div>
+      <strong>Hallazgos (no cumple)</strong>
+      <ol class="find" id="findings"></ol>
+      <p class="empty" id="noFind">Sin hallazgos registrados.</p>
+    </div>
+    <label class="f">Comentario general<textarea id="general" placeholder="Observaciones generales de la visita"></textarea></label>
+    <div class="btns">
+      <button class="btn" id="share" type="button">Compartir informe PDF</button>
+      <button class="btn sec" id="pdf" type="button">Descargar informe PDF</button>
+      <button class="btn sec" id="save" type="button">Guardar en el historial</button>
+      <button class="btn sec" id="copy" type="button">Copiar resumen (texto)</button>
+      <button class="btn sec" id="csv" type="button">Descargar Excel (CSV)</button>
+      <button class="btn sec" id="reset" type="button">Nueva evaluación</button>
+      <div class="confirm" id="resetConfirm" hidden>¿Empezar una nueva? Lo no guardado en el historial se pierde.
+        <button class="lnk" id="resetYes" type="button">Sí, empezar de nuevo</button>
+        <button class="lnk" id="resetNo" type="button">Cancelar</button>
+      </div>
+    </div>
+    <p class="status" id="saveStatus">Todo queda guardado en este teléfono mientras llenas, aunque no haya señal.</p>
+  </div>
+
+  <h2>Historial en este teléfono</h2>
+  <div class="hist" id="hist"></div>
+</main>
+<textarea id="copyBox" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px"></textarea>
+
+<script src="../jspdf.umd.min.js"></script>
+<script src="../jspdf.plugin.autotable.min.js"></script>
+<script>
+const SECTIONS = [
+ {t:"Construcción, orden y limpieza", items:[
+  {q:"Pisos sólidos, no resbaladizos y fáciles de limpiar; impermeables y con desagüe donde hay agua (área de lavado)", h:"Revisar área sucia, lavado y zonas con derrames o charcos.", a:"Art. 5"},
+  {q:"Paredes, cielos, puertas y ventanas en buen estado y limpios", h:"Buscar filtraciones, humedad, pintura suelta o vidrios rotos.", a:"Art. 6"},
+  {q:"Pisos, pasillos y vías de tránsito libres de obstáculos", h:"Carros, bultos de ropa o materiales no deben bloquear el paso.", a:"Art. 7"},
+  {q:"Pasillos entre máquinas de al menos 150 cm donde circulan personas, y demarcados", h:"Medir en calandras, lavadoras y secadoras.", a:"Art. 8"},
+  {q:"Orden y limpieza general, y control de plagas (insectos y roedores) con registro del servicio", h:"Pedir el último certificado del servicio de control de plagas y revisar trampas o cebaderos.", a:"Art. 11"}
+ ]},
+ {t:"Agua potable y residuos", items:[
+  {q:"Agua potable disponible para beber y para higiene, en cantidad suficiente y de fácil acceso", h:"Si el agua no es de red pública: autorización sanitaria y mínimo 100 litros por persona al día.", a:"Arts. 12 a 14"},
+  {q:"Residuos industriales líquidos (RILES) con tratamiento o autorización antes de descargar al alcantarillado", h:"Pedir el último monitoreo o la resolución de descarga.", a:"Art. 16"},
+  {q:"Residuos peligrosos (envases de químicos, aceites, tubos fluorescentes) acopiados en un sector habilitado y retirados por una empresa autorizada", h:"Revisar el lugar de acopio, la rotulación y las guías de retiro.", a:"Arts. 18 a 20"},
+  {q:"Residuos sólidos comunes en contenedores con tapa y retirados con frecuencia", h:"Sin acumulación en áreas de trabajo ni cerca del comedor.", a:"Art. 18"}
+ ]},
+ {t:"Servicios higiénicos y vestidores", items:[
+  {q:"Excusados, lavatorios y duchas en la cantidad exigida según los trabajadores por turno", h:"Usar la calculadora de arriba y contar los artefactos que funcionan.", a:"Art. 23"},
+  {q:"Servicios separados por sexo, con puerta y cierre interior (uso universal solo con 10 trabajadores o menos)", h:"Revisar puertas, cierres y rotulación.", a:"Art. 22"},
+  {q:"Duchas con agua fría y caliente donde hay suciedad corporal o contacto con tóxicos o ropa contaminada", h:"En lavandería hospitalaria aplica en área sucia. Probar el agua caliente.", a:"Art. 21"},
+  {q:"Servicios higiénicos limpios, en buen estado, con jabón y medio de secado de manos", h:"Revisar estanques, llaves, papel y jabón.", a:"Art. 21"},
+  {q:"Servicios higiénicos a no más de 75 m del área de trabajo", h:"Medir el recorrido desde el puesto más lejano.", a:"Art. 25"},
+  {q:"Vestidores separados por sexo, con casilleros; dos casilleros por trabajador expuesto a tóxicos o agentes infecciosos", h:"Área sucia (ropa hospitalaria): ropa de calle separada de la de trabajo.", a:"Art. 27"}
+ ]},
+ {t:"Comedor", items:[
+  {q:"Comedor separado de las áreas de trabajo y de fuentes de contaminación, con protección contra el ingreso de vectores", h:"Ventanas con malla, puertas que cierran, sin acceso directo desde área sucia.", a:"Art. 28"},
+  {q:"Mesas y sillas con cubierta lavable, piso fácil de limpiar y agua potable para lavarse manos y cara", h:"Revisar estado y limpieza.", a:"Art. 28"},
+  {q:"Si los trabajadores traen su comida: refrigerador, medio para calentar (cocinilla o microondas), lavaplatos y electricidad", h:"Verificar que alcancen para la dotación del turno.", a:"Art. 28"},
+  {q:"Casino que prepara alimentos con autorización sanitaria", h:"Pedir la resolución sanitaria. N/A si no se cocina en la planta.", a:"Art. 31"}
+ ]},
+ {t:"Ventilación y agentes químicos", items:[
+  {q:"Ventilación natural o mecánica que mantiene condiciones confortables; con ventilación mecánica, al menos 20 m³/h por trabajador o 6 cambios de aire por hora", h:"Revisar extractores funcionando en lavado, secado y calandras.", a:"Arts. 32 a 34"},
+  {q:"Extracción localizada donde se generan vapores, gases o polvo (dosificación de químicos, pelusa)", h:"Revisar sala de químicos y zona de secadoras.", a:"Art. 33"},
+  {q:"Evaluación de agentes químicos (cloro, ácidos, álcalis) hecha por el organismo administrador, con resultados bajo los límites permisibles", h:"Pedir el último informe de la ACHS o el IST.", a:"Arts. 59 a 66"}
+ ]},
+ {t:"Condiciones de seguridad", items:[
+  {q:"Vías de evacuación y salidas despejadas, señalizadas y sin llave durante el turno", h:"Recorrer todas las salidas de emergencia.", a:"Art. 37"},
+  {q:"Señalización visible de riesgos y de uso obligatorio de EPP en máquinas y áreas", h:"Calandras, centrífugas, caldera, sala de químicos.", a:"Art. 37"},
+  {q:"Partes móviles, transmisiones y puntos de operación protegidos (calandras, centrífugas, poleas, correas)", h:"Revisar resguardos y paradas de emergencia funcionando.", a:"Art. 38"},
+  {q:"Instalaciones eléctricas en buen estado: tableros cerrados y rotulados, sin cables expuestos ni extensiones improvisadas", h:"Gas: instalación certificada (sello verde SEC).", a:"Art. 39"},
+  {q:"Sin ropa suelta, pelo largo suelto, joyas ni adornos cerca de partes móviles", h:"Observar a operadores de calandras y dobladoras.", a:"Art. 40"},
+  {q:"Calderas y generadores de vapor al día con su reglamento (revisión, operador acreditado, libro de vida)", h:"Pedir la última prueba y la credencial del operador.", a:"Art. 41"},
+  {q:"Sustancias peligrosas almacenadas en bodega o zona exclusiva, rotuladas, con hojas de datos de seguridad (HDS) y contención de derrames", h:"Ácidos separados de álcalis y de cloro. HDS en español, al alcance.", a:"Art. 42"}
+ ]},
+ {t:"Prevención y combate de incendios", items:[
+  {q:"Control de carga combustible (pelusa en secadoras y ductos), fuentes de calor controladas y prohibición de fumar señalizada", h:"Revisar filtros de pelusa y limpieza de ductos.", a:"Art. 44"},
+  {q:"Cantidad de extintores según superficie y potencial, y del tipo adecuado a la clase de fuego", h:"Usar la calculadora. Tableros eléctricos: CO₂ o polvo químico.", a:"Arts. 45, 46 y 50"},
+  {q:"Extintores accesibles, señalizados, sin obstáculos y a no más de 1,30 m del suelo a su base", h:"Revisar 3 o 4 extintores al azar.", a:"Art. 47"},
+  {q:"Extintores con mantención anual vigente (etiqueta), sello y presión correctos", h:"Anotar los vencidos en la observación.", a:"Art. 51"},
+  {q:"Personal capacitado en el uso de extintores, con registro", h:"Lista de asistencia del último curso.", a:"Art. 48"},
+  {q:"Extintores a la intemperie protegidos en nicho o gabinete", h:"N/A si no hay extintores al exterior.", a:"Art. 49"}
+ ]},
+ {t:"Elementos de protección personal", items:[
+  {q:"EPP entregado sin costo, adecuado al riesgo, en buen estado y en uso", h:"Observar en terreno y revisar el registro de entrega.", a:"Art. 53"},
+  {q:"EPP certificado", h:"Revisar la marca de certificación en 2 o 3 EPP en uso.", a:"Art. 54"}
+ ]},
+ {t:"Ruido, calor e iluminación", items:[
+  {q:"Evaluación de ruido vigente; si hay más de 85 dB(A) en 8 horas, protección auditiva en uso y trabajadores en vigilancia (PREXOR)", h:"Pedir el informe de ruido y la nómina de expuestos.", a:"Arts. 70 a 82"},
+  {q:"Evaluación de estrés térmico (TGBH) en áreas calurosas, con medidas de control (pausas, hidratación, ventilación)", h:"Calandras, secadoras, caldera.", a:"Arts. 96 a 99"},
+  {q:"Seguimiento diario de alertas de calor (DMC y Senapred) y plan de respuesta ante altas temperaturas, hecho con el organismo administrador y los trabajadores", h:"Nuevo desde enero de 2026 (Decreto 40 de 2025).", a:"Art. 98 bis"},
+  {q:"Iluminación suficiente: 150 lux en pasillos, bodegas, comedor y servicios higiénicos; 300 lux en trabajo con exigencia visual moderada; 500 lux con detalles finos; 1.000 lux en costura y revisión prolija", h:"Medir con luxómetro si hay y anotar el valor en la observación. Revisar ampolletas quemadas.", a:"Art. 103"}
+ ]}
+];
+
+const ITEMS = []; SECTIONS.forEach(s=>s.items.forEach(it=>ITEMS.push({...it,s:s.t})));
+const N = ITEMS.length;
+const LABEL = {c:"Cumple",n:"No cumple",na:"No aplica"};
+const $ = id => document.getElementById(id);
+
+/* ---------- almacenamiento local (IndexedDB) ---------- */
+const DB = (()=>{ let p; const open=()=>p||(p=new Promise((res,rej)=>{ const r=indexedDB.open("ds594",1); r.onupgradeneeded=()=>{ r.result.createObjectStore("kv"); r.result.createObjectStore("evals"); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const tx=(store,mode,fn)=>open().then(db=>new Promise((res,rej)=>{ const t=db.transaction(store,mode); const s=t.objectStore(store); const out=fn(s); t.oncomplete=()=>res(out&&out.result); t.onerror=()=>rej(t.error); }));
+  return { get:(st,k)=>tx(st,"readonly",s=>s.get(k)), put:(st,k,v)=>tx(st,"readwrite",s=>s.put(v,k)), del:(st,k)=>tx(st,"readwrite",s=>s.delete(k)), all:st=>tx(st,"readonly",s=>s.getAll()) }; })();
+
+let state = blank();
+function today(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function blank(){ return {id:null, planta:"", otra:"", fecha:today(), evaluador:(lastEval()||"Francisco Bravo"), contraparte:"", hombres:"", mujeres:"", superficie:"", potencial:"", extHay:"", general:"", r:Array(N).fill(null), obs:Array(N).fill(""), fotos:Array.from({length:N},()=>[])}; }
+function lastEval(){ try{ return localStorage.getItem("ds594-evaluador"); }catch(e){ return null; } }
+let draftT; function saveDraft(){ clearTimeout(draftT); draftT=setTimeout(()=>{ DB.put("kv","draft",state).catch(()=>{}); try{ localStorage.setItem("ds594-evaluador",state.evaluador||""); }catch(e){} },300); }
+function plantaName(){ return state.planta==="__otra" ? (state.otra||"Otra planta") : state.planta; }
+function fmtDate(s){ if(!s) return ""; const [y,m,d]=s.split("-"); return `${d}-${m}-${y}`; }
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2800); }
+
+/* ---------- interfaz ---------- */
+function build(){
+  const root=$("sections"); let i=0; root.textContent="";
+  SECTIONS.forEach(s=>{
+    const h=document.createElement("h2"); h.innerHTML=`<span></span><small></small>`; h.firstChild.textContent=s.t; h.dataset.s=s.t; root.appendChild(h);
+    const box=document.createElement("div"); box.className="items"; root.appendChild(box);
+    s.items.forEach(it=>{
+      const k=i++; const el=document.createElement("div"); el.className="item"; el.id="it"+k;
+      el.innerHTML=`<div class="q"><span class="num">${k+1}</span><div><p></p><div class="hint"></div><div class="art"></div></div></div>
+        <div class="seg" role="group" aria-label="Resultado">
+          <button type="button" data-v="c" aria-pressed="false">Cumple</button>
+          <button type="button" data-v="n" aria-pressed="false">No cumple</button>
+          <button type="button" data-v="na" aria-pressed="false">N/A</button>
+        </div>
+        <div class="tools"><button type="button" class="lnk obsBtn">+ Observación</button><button type="button" class="lnk fotoBtn">+ Foto</button><input type="file" accept="image/*" capture="environment" hidden id="f${k}"></div>
+        <textarea id="o${k}" placeholder="Evidencia revisada, hallazgo o compromiso" hidden></textarea>
+        <div class="photos"></div>`;
+      el.querySelector("p").textContent=it.q; el.querySelector(".hint").textContent=it.h; el.querySelector(".art").textContent="DS 594 · "+it.a;
+      el.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ state.r[k]= state.r[k]===b.dataset.v ? null : b.dataset.v; if(state.r[k]==="n") showObs(k,true); render(); saveDraft(); }));
+      el.querySelector(".obsBtn").addEventListener("click",()=>showObs(k,true,true));
+      const ta=el.querySelector("textarea"); ta.addEventListener("input",()=>{ state.obs[k]=ta.value; renderSummary(); saveDraft(); });
+      const fi=el.querySelector("input[type=file]"); el.querySelector(".fotoBtn").addEventListener("click",()=>fi.click());
+      fi.addEventListener("change",async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return; try{ state.fotos[k].push({url:await shrink(f)}); render(); saveDraft(); }catch(e){ toast("No se pudo agregar la foto"); } });
+      box.appendChild(el);
+    });
+  });
+}
+function showObs(k,show,focus){ const ta=$("o"+k); ta.hidden=!show; $("it"+k).querySelector(".obsBtn").classList.toggle("on",show); if(focus) ta.focus(); }
+const FIELDS=["planta","otra","fecha","evaluador","contraparte","hombres","mujeres","superficie","potencial","extHay","general"];
+function render(){
+  FIELDS.forEach(f=>{ if(document.activeElement!==$(f)) $(f).value=state[f]??""; });
+  $("otraWrap").hidden = state.planta!=="__otra";
+  ITEMS.forEach((_,k)=>{
+    const el=$("it"+k); el.dataset.r=state.r[k]||"";
+    el.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===state.r[k])));
+    const ta=$("o"+k); if(document.activeElement!==ta) ta.value=state.obs[k]; if(state.obs[k]) showObs(k,true);
+    const ph=el.querySelector(".photos"); ph.textContent="";
+    state.fotos[k].forEach((f,j)=>{ const fig=document.createElement("figure"); const img=document.createElement("img"); img.src=f.url; img.alt="Foto requisito "+(k+1); const x=document.createElement("button"); x.type="button"; x.textContent="×"; x.setAttribute("aria-label","Quitar foto"); x.addEventListener("click",()=>{ state.fotos[k].splice(j,1); render(); saveDraft(); }); fig.append(img,x); ph.appendChild(fig); });
+  });
+  document.querySelectorAll("#sections h2").forEach(h=>{ const its=ITEMS.map((it,k)=>it.s===h.dataset.s?k:-1).filter(k=>k>=0); h.lastChild.textContent=its.filter(k=>state.r[k]).length+"/"+its.length; });
+  renderSummary();
+}
+function counts(){ const c=state.r.filter(x=>x==="c").length, n=state.r.filter(x=>x==="n").length, na=state.r.filter(x=>x==="na").length; return {c,n,na,p:N-c-n-na,pct:(c+n)?Math.round(100*c/(c+n)):null}; }
+function renderSummary(){
+  const s=counts();
+  $("pct").textContent = s.pct==null?"–":s.pct+"%"; $("cnt").textContent=(N-s.p)+" de "+N; $("bar").style.width=(100*(N-s.p)/N)+"%";
+  $("sC").textContent=s.c; $("sN").textContent=s.n; $("sNA").textContent=s.na; $("sP").textContent=s.p;
+  $("hdrPlanta").textContent = plantaName() ? plantaName()+" · "+fmtDate(state.fecha) : "Condiciones sanitarias y ambientales";
+  const ol=$("findings"); ol.textContent="";
+  ITEMS.forEach((it,k)=>{ if(state.r[k]==="n"){ const li=document.createElement("li"); li.textContent=`#${k+1} ${it.q}`+(state.obs[k]?` — ${state.obs[k]}`:""); ol.appendChild(li);} });
+  $("noFind").hidden = s.n>0;
+  renderCalc();
+}
+/* ---------- calculadoras ---------- */
+const T23=[[10,1,1,1],[20,2,2,2],[30,2,2,3],[40,3,3,4],[50,3,3,5],[60,4,3,6],[70,4,3,7],[80,5,5,8],[90,5,5,9],[100,6,6,10]];
+function art23(n){ if(!(n>0)) return null; if(n<=100) return T23.find(r=>n<=r[0]).slice(1); const x=n-100; return [6+Math.ceil(x/15),6+Math.ceil(x/15),10+Math.ceil(x/10)]; }
+const T46={4:[150,9],6:[225,11],10:[375,13],20:[420,15]};
+function calcTexts(){
+  const h=parseInt(state.hombres,10)||0, m=parseInt(state.mujeres,10)||0, t=h+m, out={sh:[],ex:[]};
+  if(t>0){
+    if(t<=10) out.sh.push(`Con ${t} trabajadores por turno puede haber un servicio de uso universal (ambos sexos) con cierre interior: mínimo <b>1 excusado, 1 lavatorio y 1 ducha</b>.`);
+    else [["Hombres",h],["Mujeres",m]].forEach(([l,n])=>{ const r=art23(n); if(r) out.sh.push(`${l} (${n}): mínimo <b>${r[0]} excusado${r[0]>1?"s":""}, ${r[1]} lavatorio${r[1]>1?"s":""} y ${r[2]} ducha${r[2]>1?"s":""}</b>.`); });
+    if(t>10 && h>0) out.sh.push("En el de hombres, hasta la mitad de los excusados puede reemplazarse por urinarios.");
+    out.sh.push("Duchas: solo exigibles si hay suciedad corporal o contacto con tóxicos o ropa contaminada (art. 21).");
+  }
+  const sup=parseFloat(String(state.superficie).replace(",",".")), pot=T46[state.potencial];
+  if(sup>0 && pot){ const req=Math.ceil(sup/pot[0]); const hay=parseInt(state.extHay,10);
+    out.ex.push(`Con extintores ${state.potencial}A (cubren hasta ${pot[0]} m² cada uno): mínimo <b>${req} extintor${req>1?"es":""}</b>, repartidos para que desde cualquier punto el recorrido al más cercano sea de <b>${pot[1]} m</b> como máximo.`);
+    if(!isNaN(hay)) out.ex.push(hay>=req?`<span class="ok">Hay ${hay}: cumple la cantidad.</span>`:`<span class="bad">Hay ${hay}: falta${req-hay>1?"n":""} ${req-hay}.</span>`);
+  } else if(sup>0) out.ex.push("Elige el potencial de extinción (aparece en la etiqueta del extintor, por ejemplo 4A:40B:C).");
+  return out;
+}
+function renderCalc(){ const c=calcTexts(); $("calcSH").innerHTML=c.sh.map(x=>`<div>${x}</div>`).join(""); $("calcEx").innerHTML=c.ex.map(x=>`<div>${x}</div>`).join(""); }
+const plain=h=>h.replace(/<[^>]+>/g,"");
+FIELDS.forEach(f=>$(f).addEventListener("input",()=>{ state[f]=$(f).value; if(f==="planta") render(); else renderSummary(); saveDraft(); }));
+
+function shrink(file){ return new Promise((res,rej)=>{ const img=new Image(); const u=URL.createObjectURL(file); img.onload=()=>{ const m=1280, sc=Math.min(1,m/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg",.78)); }; img.onerror=()=>rej(); img.src=u; }); }
+
+/* ---------- salidas ---------- */
+function fileBase(){ return (plantaName()||"planta").replace(/[^\wÁÉÍÓÚáéíóúÑñ]+/g,"_")+"_"+state.fecha; }
+function summaryText(){
+  const s=counts(); const L=[];
+  L.push(`CHECKLIST DS 594 – ${plantaName()||"Planta sin indicar"}`);
+  L.push(`Fecha: ${fmtDate(state.fecha)} · Evaluador: ${state.evaluador||"-"}`+(state.contraparte?` · Contraparte: ${state.contraparte}`:""));
+  const cc=calcTexts(); [...cc.sh,...cc.ex].forEach(x=>L.push(plain(x)));
+  L.push(`Cumplimiento: ${s.pct==null?"-":s.pct+"%"} (Cumple ${s.c} · No cumple ${s.n} · N/A ${s.na}`+(s.p?` · Pendientes ${s.p}`:"")+")");
+  L.push(""); L.push("HALLAZGOS:");
+  const f=ITEMS.map((it,k)=>state.r[k]==="n"?`- #${k+1} ${it.q} (${it.a})`+(state.obs[k]?`: ${state.obs[k]}`:""):null).filter(Boolean);
+  L.push(...(f.length?f:["- Sin hallazgos"]));
+  const o=ITEMS.map((it,k)=>state.r[k]!=="n"&&state.obs[k]?`- #${k+1}: ${state.obs[k]}`:null).filter(Boolean);
+  if(o.length){ L.push(""); L.push("OTRAS OBSERVACIONES:"); L.push(...o); }
+  if(state.general){ L.push(""); L.push("COMENTARIO GENERAL: "+state.general); }
+  return L.join("\n");
+}
+function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
+
+let logoData=null;
+function loadLogo(){ return logoData?Promise.resolve(logoData):new Promise(res=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement("canvas"); c.width=i.width; c.height=i.height; c.getContext("2d").drawImage(i,0,0); logoData=c.toDataURL("image/png"); res(logoData); }; i.onerror=()=>res(null); i.src="../logo.png"; }); }
+
+async function buildPdf(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210, M=14, NAVY=[22,48,92], s=counts(); const cx=M+34+(W-2*M-82)/2;
+  const logo=await loadLogo();
+  doc.setDrawColor(...NAVY); doc.setLineWidth(.3); doc.rect(M,10,W-2*M,22);
+  if(logo){ try{ doc.addImage(logo,"PNG",M+3,13,26,16); }catch(e){} }
+  doc.line(M+34,10,M+34,32); doc.line(W-M-48,10,W-M-48,32);
+  doc.setFont("helvetica","bold"); doc.setTextColor(...NAVY); doc.setFontSize(9); doc.text("Área: QHSE & CSR",cx,15,{align:"center"});
+  doc.setFontSize(13); doc.text("INFORME VISITA DS 594",cx,23,{align:"center"});
+  doc.setFontSize(8.5); doc.setFont("helvetica","normal"); doc.text("Condiciones sanitarias y ambientales básicas",cx,28,{align:"center"});
+  doc.setTextColor(30); doc.setFontSize(8); const rx=W-M-46;
+  doc.text(doc.splitTextToSize("Planta: "+(plantaName()||"-"),45)[0],rx,15); doc.text("Fecha: "+fmtDate(state.fecha),rx,21); doc.text(doc.splitTextToSize("Evaluador: "+(state.evaluador||"-"),45)[0],rx,27);
+  let y=38;
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,halign:"center"},headStyles:{fillColor:NAVY},
+    head:[["Cumplimiento","Cumple","No cumple","No aplica","Pendientes"]],body:[[s.pct==null?"-":s.pct+"%",s.c,s.n,s.na,s.p]],columnStyles:{0:{fontStyle:"bold",fontSize:11}}});
+  y=doc.lastAutoTable.finalY+3;
+  doc.setFontSize(8.5); doc.setFont("helvetica","normal"); doc.setTextColor(30); doc.text(`Contraparte: ${state.contraparte||"-"}    Turno más grande: ${state.hombres||0} hombres, ${state.mujeres||0} mujeres`,M,y+3); y+=6;
+  const cc=calcTexts(); const calcRows=[...cc.sh.map(x=>["Servicios higiénicos (art. 23)",plain(x)]),...cc.ex.map(x=>["Extintores (arts. 45-46)",plain(x)])];
+  if(calcRows.length){ doc.autoTable({startY:y,margin:{left:M,right:M},theme:"grid",styles:{fontSize:8,cellPadding:1.5,valign:"top"},headStyles:{fillColor:NAVY},head:[["Cálculo","Resultado"]],body:calcRows,columnStyles:{0:{cellWidth:42,fontStyle:"bold"}}}); y=doc.lastAutoTable.finalY+6; } else y+=2;
+  const hall=ITEMS.map((it,k)=>state.r[k]==="n"?[k+1,it.q+" ("+it.a+")",state.obs[k]||"",state.fotos[k].length||""]:null).filter(Boolean);
+  const head=(t)=>{ doc.setFont("helvetica","bold"); doc.setTextColor(...NAVY); doc.setFontSize(10.5); doc.text(t,M,y); y+=2; };
+  head("Hallazgos");
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:"grid",styles:{fontSize:8.5,cellPadding:1.8,valign:"top"},headStyles:{fillColor:[180,40,40]},
+    head:[["N°","Requisito","Observación / compromiso","Fotos"]],body:hall.length?hall:[["","Sin hallazgos","",""]],
+    columnStyles:{0:{cellWidth:9,halign:"center"},1:{cellWidth:78},3:{cellWidth:12,halign:"center"}}});
+  y=doc.lastAutoTable.finalY+7; head("Detalle de la verificación");
+  const col={c:[30,123,69],n:[180,40,40],na:[91,102,120]};
+  doc.autoTable({startY:y,margin:{left:M,right:M},theme:"grid",styles:{fontSize:8,cellPadding:1.5,valign:"top"},headStyles:{fillColor:NAVY},
+    head:[["N°","Sección","Requisito","Resultado","Observación"]],
+    body:ITEMS.map((it,k)=>[k+1,it.s,it.q,state.r[k]?LABEL[state.r[k]]:"Pendiente",state.obs[k]||""]),
+    columnStyles:{0:{cellWidth:8,halign:"center"},1:{cellWidth:26},2:{cellWidth:72},3:{cellWidth:20,fontStyle:"bold"}},
+    didParseCell:d=>{ if(d.section==="body"&&d.column.index===3){ const r=state.r[d.row.index]; d.cell.styles.textColor=r?col[r]:[150,150,150]; } }});
+  y=doc.lastAutoTable.finalY+7;
+  if(state.general){ if(y>255){doc.addPage(); y=20;} head("Comentario general"); y+=3; doc.setFont("helvetica","normal"); doc.setTextColor(30); doc.setFontSize(9); const ls=doc.splitTextToSize(state.general,W-2*M); doc.text(ls,M,y); y+=ls.length*4.5+4; }
+  if(y>255){doc.addPage(); y=30;} else y+=14;
+  doc.setDrawColor(120); doc.setTextColor(60); doc.setFontSize(8.5); doc.setFont("helvetica","normal");
+  [["Realizado por",M+5],["Contraparte planta",W/2+10]].forEach(([l,x])=>{ doc.line(x,y,x+70,y); doc.text(l,x+35,y+4,{align:"center"}); });
+  // registro fotográfico
+  const fotos=[]; ITEMS.forEach((it,k)=>state.fotos[k].forEach(f=>fotos.push({k,f})));
+  if(fotos.length){
+    doc.addPage(); y=18; head("Registro fotográfico"); y+=4;
+    const cw=(W-2*M-6)/2, ch=62; let col2=0;
+    for(const {k,f} of fotos){
+      if(y+ch+8>285){ doc.addPage(); y=18; col2=0; }
+      const x=M+col2*(cw+6);
+      try{ const p=doc.getImageProperties(f.url); const r=Math.min(cw/p.width,ch/p.height); const w=p.width*r, h=p.height*r; doc.addImage(f.url,"JPEG",x+(cw-w)/2,y,w,h); }catch(e){}
+      doc.setFontSize(8); doc.setTextColor(60); doc.text(doc.splitTextToSize(`#${k+1} ${ITEMS[k].q}`,cw)[0]+(state.r[k]?` · ${LABEL[state.r[k]]}`:""),x,y+ch+4,{maxWidth:cw});
+      if(col2===1){ y+=ch+10; col2=0; } else col2=1;
+    }
+  }
+  const pages=doc.getNumberOfPages(); for(let i=1;i<=pages;i++){ doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(120); doc.text(`Elis Chile · Checklist DS 594 · Página ${i} de ${pages}`,W/2,290,{align:"center"}); }
+  return doc.output("blob");
+}
+
+$("share").addEventListener("click",async()=>{
+  const b=$("share"); b.disabled=true;
+  try{
+    const blob=await buildPdf(); const file=new File([blob],`Informe_DS594_${fileBase()}.pdf`,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"Informe DS 594 – "+(plantaName()||""),text:summaryText().split("\n").slice(0,3).join("\n")}); }
+    else { download(blob,file.name); toast("Tu teléfono no permite compartir directo: el PDF se descargó"); }
+  }catch(e){ if(!(e&&e.name==="AbortError")) toast("No se pudo generar el informe"); }
+  b.disabled=false;
+});
+$("pdf").addEventListener("click",async()=>{ const b=$("pdf"); b.disabled=true; try{ download(await buildPdf(),`Informe_DS594_${fileBase()}.pdf`); toast("Informe descargado"); }catch(e){ toast("No se pudo generar el informe"); } b.disabled=false; });
+$("copy").addEventListener("click",()=>{
+  const txt=summaryText(); const fb=()=>{ const b=$("copyBox"); b.value=txt; b.select(); try{ document.execCommand("copy"); toast("Resumen copiado"); }catch(e){ toast("No se pudo copiar"); } };
+  try{ navigator.clipboard.writeText(txt).then(()=>toast("Resumen copiado. Pégalo en un correo o WhatsApp."),fb); }catch(e){ fb(); }
+});
+$("csv").addEventListener("click",()=>{
+  const esc=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Planta","Fecha","Evaluador","N°","Sección","Requisito","Referencia","Resultado","Observación","Fotos"]];
+  ITEMS.forEach((it,k)=>rows.push([plantaName(),fmtDate(state.fecha),state.evaluador,k+1,it.s,it.q,"DS 594 "+it.a,state.r[k]?LABEL[state.r[k]]:"Pendiente",state.obs[k],state.fotos[k].length]));
+  download(new Blob(["﻿"+rows.map(r=>r.map(esc).join(";")).join("\r\n")],{type:"text/csv"}),`DS594_${fileBase()}.csv`); toast("Archivo descargado");
+});
+
+/* ---------- historial ---------- */
+$("save").addEventListener("click",async()=>{
+  if(!plantaName()){ toast("Elige la planta antes de guardar"); $("planta").focus(); return; }
+  if(!state.id) state.id=String(Date.now());
+  const s=counts();
+  try{ await DB.put("evals",state.id,{state:JSON.parse(JSON.stringify(state)),planta:plantaName(),fecha:state.fecha,pct:s.pct,n:s.n,p:s.p,guardado:Date.now()}); saveDraft(); renderHist();
+    $("saveStatus").textContent="Guardada en el historial ("+new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})+"). Si cambias algo, vuelve a guardar."; toast("Guardada en el historial"); }
+  catch(e){ toast("No se pudo guardar. Puede que el teléfono esté sin espacio."); }
+});
+async function renderHist(){
+  const h=$("hist"); let list=[]; try{ list=await DB.all("evals"); }catch(e){}
+  list.sort((a,b)=>b.guardado-a.guardado); h.textContent="";
+  if(!list.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="Aún no hay visitas guardadas. Completa la lista y toca “Guardar en el historial”."; h.appendChild(p); return; }
+  list.forEach(v=>{
+    const row=document.createElement("div"); row.className="item2";
+    const b=document.createElement("button"); b.type="button";
+    const l=document.createElement("span"); l.innerHTML="<strong></strong><br><span class='status'></span>"; l.querySelector("strong").textContent=v.planta; l.querySelector(".status").textContent=fmtDate(v.fecha)+" · "+(v.n||0)+" hallazgos"+(v.p?` · ${v.p} pendientes`:"");
+    const p=document.createElement("span"); p.className="pct"; p.textContent=v.pct==null?"–":v.pct+"%"; b.append(l,p);
+    b.addEventListener("click",()=>{ state={...blank(),...v.state}; ITEMS.forEach((_,k)=>showObs(k,!!state.obs[k])); render(); saveDraft(); window.scrollTo({top:0}); toast("Abierta: "+v.planta+" "+fmtDate(v.fecha)); });
+    const d=document.createElement("button"); d.type="button"; d.className="del"; d.textContent="Eliminar";
+    d.addEventListener("click",async()=>{ if(d.dataset.sure){ await DB.del("evals",v.state.id); if(state.id===v.state.id) state.id=null; renderHist(); toast("Eliminada"); } else { d.dataset.sure="1"; d.textContent="¿Seguro?"; setTimeout(()=>{ d.dataset.sure=""; d.textContent="Eliminar"; },3000); } });
+    row.append(b,d); h.appendChild(row);
+  });
+}
+
+$("reset").addEventListener("click",()=>{ $("resetConfirm").hidden=false; });
+$("resetNo").addEventListener("click",()=>{ $("resetConfirm").hidden=true; });
+$("resetYes").addEventListener("click",()=>{ state=blank(); $("resetConfirm").hidden=true; ITEMS.forEach((_,k)=>showObs(k,false)); render(); saveDraft(); window.scrollTo({top:0}); $("saveStatus").textContent="Todo queda guardado en este teléfono mientras llenas, aunque no haya señal."; toast("Evaluación nueva"); });
+
+/* ---------- instalación y modo sin conexión ---------- */
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; $("install").hidden=false; });
+$("install").addEventListener("click",async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; $("install").hidden=true; });
+window.addEventListener("appinstalled",()=>{ $("install").hidden=true; toast("App instalada"); });
+if("serviceWorker" in navigator){ const had=!!navigator.serviceWorker.controller; navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}); navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had && !window.__reloaded){ window.__reloaded=true; location.reload(); } }); }
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ---------- inicio ---------- */
+build(); render(); renderHist();
+DB.get("kv","draft").then(d=>{ if(d&&Array.isArray(d.r)&&d.r.length===N){ state={...blank(),...d}; render(); if(state.id) $("saveStatus").textContent="Estás editando una visita del historial. Vuelve a guardar para actualizarla."; } }).catch(()=>{});
+</script>
+</body>
+</html>
